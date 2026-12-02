@@ -337,6 +337,12 @@ msgstr "Dienst niet beschikbaar"
 msgid "Show the published version"
 msgstr "Toon de gepubliceerde versie"
 
+msgid "This is a demo, reset every night."
+msgstr "Dit is een demo, die elke nacht opnieuw begint."
+
+msgid "Look around the admin"
+msgstr "Kijk rond in het beheer"
+
 msgid "Price"
 msgstr "Prijs"
 

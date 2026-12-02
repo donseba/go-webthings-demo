@@ -18,16 +18,16 @@ msgid "It may have moved, or it was never published."
 msgstr ""
 
 #: default/404.gohtml:6
-#: default/500.gohtml:23
+#: default/500.gohtml:22
 msgid "Back to the home page"
 msgstr ""
 
 #: default/500.gohtml:13
-#: default/500.gohtml:21
+#: default/500.gohtml:20
 msgid "Something went wrong"
 msgstr ""
 
-#: default/500.gohtml:22
+#: default/500.gohtml:21
 msgid "This page could not be shown. Please try again in a moment."
 msgstr ""
 
@@ -326,19 +326,27 @@ msgstr ""
 msgid "Show the published version"
 msgstr ""
 
-#: default/layout.gohtml:44
-msgid "Announcement"
+#: default/layout.gohtml:46
+msgid "This is a demo, reset every night."
+msgstr ""
+
+#: default/layout.gohtml:47
+msgid "Look around the admin"
 msgstr ""
 
 #: default/layout.gohtml:52
+msgid "Announcement"
+msgstr ""
+
+#: default/layout.gohtml:60
 msgid "Close"
 msgstr ""
 
-#: default/layout.gohtml:64
+#: default/layout.gohtml:72
 msgid "Menu"
 msgstr ""
 
-#: default/layout.gohtml:68
+#: default/layout.gohtml:76
 #: default/search.gohtml:3
 #: default/search.gohtml:11
 #: default/search.gohtml:14
@@ -347,23 +355,23 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: default/layout.gohtml:95
+#: default/layout.gohtml:103
 msgid "Visit us"
 msgstr ""
 
-#: default/layout.gohtml:100
+#: default/layout.gohtml:108
 msgid "Contact"
 msgstr ""
 
-#: default/layout.gohtml:105
+#: default/layout.gohtml:113
 msgid "Follow us"
 msgstr ""
 
-#: default/layout.gohtml:113
+#: default/layout.gohtml:121
 msgid "Admin"
 msgstr ""
 
-#: default/layout.gohtml:113
+#: default/layout.gohtml:121
 msgid "Made with WebThings"
 msgstr ""
 

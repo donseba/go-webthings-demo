@@ -40,6 +40,14 @@
         </div>
     {{end}}
 
+    {{/* The public demo (WEBTHINGS_DEMO) links every page to its admin. */}}
+    {{with demo}}
+        <div class="demo-bar">
+            {{tl localizer "This is a demo, reset every night."}}
+            <a href="{{.}}"{{noBoost runtime}}>{{tl localizer "Look around the admin"}}</a>
+        </div>
+    {{end}}
+
     {{with banner "notice"}}
         <aside class="announcement tone-{{.Tone}}" data-dismiss="{{.ID}}" aria-label="{{tl localizer "Announcement"}}">
             <div class="wrap">
