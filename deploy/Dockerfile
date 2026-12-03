@@ -10,7 +10,7 @@
 #
 # Go builds for the target platform on the builder's own, so a build on an
 # arm64 Mac needs no emulation.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS build
 
 ARG TARGETOS
 ARG TARGETARCH

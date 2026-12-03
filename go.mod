@@ -1,6 +1,6 @@
 module github.com/donseba/go-webthings-demo
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/donseba/go-form/v2 v2.6.0
