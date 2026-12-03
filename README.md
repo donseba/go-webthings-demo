@@ -1,5 +1,8 @@
 # Atelier Noord — WebThings demo
 
+Try it at [demo.gowebthings.com](https://demo.gowebthings.com), admin
+included (see [The public demo](#the-public-demo)).
+
 A bilingual (Dutch/English) website for a fictional ceramics studio, using
 most WebThings modules: workshops (Events), work (Gallery), journal
 (Publishing), courses and FAQ (Lists), reviews (Testimonials), a contact
@@ -213,6 +216,32 @@ same part whether the browser loads the cropped `src` or a copy from the
 `templates_test.go` checks this for every image with a focal class. The
 night theme shows how small a theme can be: everything it lacks comes from
 `default/`.
+
+## The public demo
+
+[demo.gowebthings.com](https://demo.gowebthings.com) runs this site with
+`WEBTHINGS_DEMO=true` (`demo.go`). Every page then has a bar that links to
+`/_/demo/admin`, where "Open the admin" makes a guest account of the
+visitor's own: an editor in the group *Demo visitors (read only)*, which may
+read every section and change nothing. Guest accounts are removed after three
+hours; there are at most 300 at a time, and a visitor may make five an hour.
+Without `WEBTHINGS_DEMO` the demo module adds nothing.
+
+`TestGuestChangesNothing` checks the read-only part: it walks the admin as
+an administrator, collects every form and action it finds, and sends them all
+as a guest. No table may change.
+
+`deploy/Dockerfile` builds the image:
+
+```sh
+docker build --platform linux/amd64 -f deploy/Dockerfile -t go-webthings-demo:latest .
+```
+
+The image keeps the database and uploads in `/data`. Mount a tmpfs there, so
+that a restart starts afresh with the sample content; the public demo is
+restarted every night. Behind a reverse proxy, set `WEBTHINGS_TRUSTED_PROXIES`
+to the proxy's address, so the limits apply per visitor, and
+`WEBTHINGS_BASE_URL` to the public address.
 
 ## Building
 
