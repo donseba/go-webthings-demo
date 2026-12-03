@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -78,7 +79,10 @@ func run(ctx context.Context) error {
 		// The public address, for links in e-mail, feeds and sitemap.xml,
 		// and the mail server; without one, e-mail is written to the log.
 		BaseURL: os.Getenv("WEBTHINGS_BASE_URL"),
-		Mail:    sender,
+		// Behind a reverse proxy, its address: visitors are then known by
+		// their own IP address, as the limits on their posts need.
+		TrustedProxies: list(os.Getenv("WEBTHINGS_TRUSTED_PROXIES")),
+		Mail:           sender,
 		// /metrics, such as the output cache's counters, answers requests
 		// with "Authorization: Bearer <token>"; without a token it is 404.
 		MetricsToken: os.Getenv("WEBTHINGS_METRICS_TOKEN"),
@@ -241,4 +245,17 @@ func env(key, fallback string) string {
 	}
 
 	return fallback
+}
+
+// list splits a comma-separated setting, skipping empty items.
+func list(value string) []string {
+	var items []string
+
+	for item := range strings.SplitSeq(value, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			items = append(items, item)
+		}
+	}
+
+	return items
 }
