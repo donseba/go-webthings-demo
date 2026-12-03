@@ -1747,7 +1747,8 @@ input[type="radio"] {
     margin-bottom: 0;
 }
 
-.preview-bar {
+.preview-bar,
+.demo-bar {
     padding: 0.6rem var(--gutter);
     background: var(--band);
     color: var(--ink);
@@ -1756,6 +1757,13 @@ input[type="radio"] {
     letter-spacing: 0.2em;
     text-align: center;
     text-transform: uppercase;
+}
+
+/* The public demo's bar: the same band, with its link set apart. */
+
+.demo-bar a {
+    margin-left: 0.75rem;
+    white-space: nowrap;
 }
 
 .badge {

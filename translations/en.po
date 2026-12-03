@@ -337,6 +337,12 @@ msgstr "Service Unavailable"
 msgid "Show the published version"
 msgstr "Show the published version"
 
+msgid "This is a demo, reset every night."
+msgstr "This is a demo, reset every night."
+
+msgid "Look around the admin"
+msgstr "Look around the admin"
+
 msgid "Price"
 msgstr "Price"
 

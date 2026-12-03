@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -78,7 +79,10 @@ func run(ctx context.Context) error {
 		// The public address, for links in e-mail, feeds and sitemap.xml,
 		// and the mail server; without one, e-mail is written to the log.
 		BaseURL: os.Getenv("WEBTHINGS_BASE_URL"),
-		Mail:    sender,
+		// Behind a reverse proxy, its address: visitors are then known by
+		// their own IP address, as the limits on their posts need.
+		TrustedProxies: list(os.Getenv("WEBTHINGS_TRUSTED_PROXIES")),
+		Mail:           sender,
 		// /metrics, such as the output cache's counters, answers requests
 		// with "Authorization: Bearer <token>"; without a token it is 404.
 		MetricsToken: os.Getenv("WEBTHINGS_METRICS_TOKEN"),
@@ -95,31 +99,13 @@ func run(ctx context.Context) error {
 	developing := development(&config)
 	app := webthings.New(config)
 
-	// Groups order the admin's navigation. Agenda, Content, Visitors and
-	// Website are translated by the admin; other names show as written.
-	err = app.Use(
-		events.Module("workshops", "Workshops").Group("Agenda"),
-		registrations.Module("signup", "Sign-ups", registrations.ForEvents("workshops")).Group("Agenda"),
+	// WEBTHINGS_DEMO turns on the public demo, as at demo.gowebthings.com:
+	// visitors open the admin with an account that may only read (demo.go).
+	modules := siteModules()
+	demoMode := newDemo(os.Getenv("WEBTHINGS_DEMO") == "true", !config.Insecure, modules)
+	demoMode.app = app
 
-		publishing.Module("journal", "Journal").Group("Content"),
-		gallery.Module("work", "Work").Group("Content"),
-		lists.Module("services", "Services").Group("Content"),
-		lists.Module("faq", "FAQ").Group("Content"),
-		testimonials.Module("reviews", "Reviews").Group("Content"),
-		people.Module("team", "Team").Group("Content"),
-		directory.Module("stockists", "Stockists").Group("Content"),
-		documents.Module("downloads", "Downloads").Group("Content"),
-
-		forms.Module("contact", "Contact").Group("Visitors"),
-		comments.Module("remarks", "Comments").Group("Visitors"),
-		comments.Module("guestbook", "Guestbook").Group("Visitors"),
-		newsletter.Module("letters", "Newsletter").Group("Visitors"),
-		polls.Module("poll", "Polls").Group("Visitors"),
-
-		banners.Module("notice", "Notices").Group("Website"),
-		stats.Module().Group("Website"),
-		redirects.Module().Group("Website"),
-	)
+	err = app.Use(append(modules, demoMode.module())...)
 	if err != nil {
 		return err
 	}
@@ -158,7 +144,48 @@ func run(ctx context.Context) error {
 		log.Println("development mode (WEBTHINGS_DEVELOPMENT): templates reload from disk, detailed errors, no page cache")
 	}
 
+	if demoMode.enabled {
+		if err := demoMode.prepare(ctx); err != nil {
+			_ = app.Close()
+
+			return err
+		}
+
+		go demoMode.cleanup(ctx)
+
+		log.Println("demo mode (WEBTHINGS_DEMO): visitors open the admin with read-only guest accounts")
+	}
+
 	return app.ListenAndServe(ctx, env("WEBTHINGS_LISTEN", "127.0.0.1:8090"))
+}
+
+// siteModules are the modules of the website. Groups order the admin's
+// navigation: Agenda, Content, Visitors and Website are translated by the
+// admin; other names show as written.
+func siteModules() []webthings.Module {
+	return []webthings.Module{
+		events.Module("workshops", "Workshops").Group("Agenda"),
+		registrations.Module("signup", "Sign-ups", registrations.ForEvents("workshops")).Group("Agenda"),
+
+		publishing.Module("journal", "Journal").Group("Content"),
+		gallery.Module("work", "Work").Group("Content"),
+		lists.Module("services", "Services").Group("Content"),
+		lists.Module("faq", "FAQ").Group("Content"),
+		testimonials.Module("reviews", "Reviews").Group("Content"),
+		people.Module("team", "Team").Group("Content"),
+		directory.Module("stockists", "Stockists").Group("Content"),
+		documents.Module("downloads", "Downloads").Group("Content"),
+
+		forms.Module("contact", "Contact").Group("Visitors"),
+		comments.Module("remarks", "Comments").Group("Visitors"),
+		comments.Module("guestbook", "Guestbook").Group("Visitors"),
+		newsletter.Module("letters", "Newsletter").Group("Visitors"),
+		polls.Module("poll", "Polls").Group("Visitors"),
+
+		banners.Module("notice", "Notices").Group("Website"),
+		stats.Module().Group("Website"),
+		redirects.Module().Group("Website"),
+	}
 }
 
 // development turns on the development mode when WEBTHINGS_DEVELOPMENT is
@@ -218,4 +245,17 @@ func env(key, fallback string) string {
 	}
 
 	return fallback
+}
+
+// list splits a comma-separated setting, skipping empty items.
+func list(value string) []string {
+	var items []string
+
+	for item := range strings.SplitSeq(value, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			items = append(items, item)
+		}
+	}
+
+	return items
 }

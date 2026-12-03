@@ -1,0 +1,7 @@
+.git
+var
+var.old-*
+bin
+_temp
+go-webthings-demo
+.go-clue/index.json
