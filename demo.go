@@ -89,7 +89,17 @@ func (d *demo) module() webthings.Module {
 		Key:   demoKey,
 		Title: "Demo",
 		Setup: d.setup,
-		Funcs: template.FuncMap{"demo": d.try},
+		Funcs: d.funcs(),
+	}
+}
+
+// funcs are the template functions the demo offers to every template.
+//
+// go-clue:funcmap
+func (d *demo) funcs() template.FuncMap {
+	return template.FuncMap{
+		//go-clue:sig func() string
+		"demo": d.try,
 	}
 }
 
